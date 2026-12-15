@@ -110,6 +110,32 @@ paths:
         - { name: around, in: query, schema: { type: string, format: date-time }, description: "Centre the window on this time." }
         - { name: since, in: query, schema: { type: string } }
         - { name: until, in: query, schema: { type: string } }
+        - name: role
+          in: query
+          schema: { type: string }
+          example: user,assistant
+          description: |
+            Only events whose role is in this comma-separated list, for example `user,assistant`; nothing else
+            is returned. The roles are the `role` values of an event (`user`, `assistant`, `tool_call`,
+            `tool_result`, `bus_msg`), but a store checks only the shape of each item, never the vocabulary:
+            a well-formed role that no event has is not an error, it matches nothing.
+
+            The filter is applied before `limit`, so `limit` counts matching events, and the order of the answer
+            does not change: with neither `since` nor `around` it is the newest `limit` matching events, with
+            `since` the oldest `limit` matching events, in time order either way; with `around` the window is
+            centred on that time among the matching events.
+
+            The list has 1 to 8 different roles. Each is 1 to 32 characters of `a` to `z` and `_`; the case matters
+            and a space is not allowed. An empty item (`user,`) is ignored and a role listed twice counts once.
+            Anything else is a 400: a role of another shape (`User`, `user assistant`), more than eight different
+            roles, a list with no role at all (`,`), or `role` given more than once. A `role` with an empty
+            value is the same as no `role`: every role is returned.
+
+            Unlike `role` on `/v1/search`, which takes one role, this takes a list.
+
+            Added in contract v0.2.4: an older store ignores it, as it ignores every query parameter it does not
+            know, and returns every role. A client that needs only some roles must therefore still check `role` on
+            every event it gets.
         - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 500, default: 100 } }
       responses:
         "200":
