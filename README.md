@@ -70,5 +70,6 @@ The vectors are the specification. A change to `envelope/` that changes a vector
 ## Status
 
 Pre-1.0. The envelope and API are `v1` but may change until the first services are released. v0.2.0 added the
-optional `model`, `effort` and `thinking` fields and the matching filters (backward compatible).
+optional `model`, `effort` and `thinking` fields and the matching filters (backward compatible). v0.2.4 added
+the optional `role` filter of `/v1/sessions/{key}/events` (ADR 0008; a store without it ignores the parameter).
 Licensed under Apache-2.0.
